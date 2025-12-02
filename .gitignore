@@ -1,0 +1,57 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.eggs/
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+# Bytecode
+*.pyc
+*.pyo
+
+# --- Environment / Secrets ---
+.env
+.env.*
+!.env.example     # keep your template version
+
+# Supabase local configs
+supabase/.temp
+supabase/.branches
+
+# --- OS / Editor Files ---
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+.history/
+
+# --- Logs ---
+*.log
+
+# --- Build / Deployment ---
+build/
+dist/
+*.lock
+
+# --- Node/Frontend (if expanded later) ---
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# --- Python cache ---
+.pytest_cache/
+cache/
+
+# --- Docker ---
+*.pid
+*.seed
+*.bak
+docker-compose.override.yml
