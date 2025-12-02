@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI News Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        body { background-color: #f3f4f6; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const App = () => {
+            const [topic, setTopic] = useState("");
+            const [loading, setLoading] = useState(false);
+            const [steps, setSteps] = useState([]);
+            const [results, setResults] = useState(null);
+            const [error, setError] = useState("");
+
+            // MOCK FUNCTION: In the real interview submission, this points to http://localhost:8000/process
+            // I've added a toggle below to switch between Real API and Mock Mode for demonstration.
+            const useMock = false; 
+
+            const processTopic = async () => {
+                if (!topic) return;
+                setLoading(true);
+                setResults(null);
+                setError("");
+                setSteps(["Initializing AI agents..."]);
+
+                try {
+                    if (useMock) {
+                        // Mock Simulation for UI Demo
+                        await new Promise(r => setTimeout(r, 1000));
+                        setSteps(prev => [...prev, "Generating SEO Keywords (LLM)..."]);
+                        await new Promise(r => setTimeout(r, 1500));
+                        setSteps(prev => [...prev, "Scraping Web Data (Async)..."]);
+                        await new Promise(r => setTimeout(r, 1500));
+                        setSteps(prev => [...prev, "Storing to Supabase..."]);
+                        await new Promise(r => setTimeout(r, 1000));
+                        
+                        setResults([
+                            { headline: "The Future of AI in 2025", summary: "An overview of generative models.", target_audience: "Tech Enthusiasts" },
+                            { headline: "PostgreSQL Vector Search", summary: "How embeddings change search.", target_audience: "Developers" },
+                            { headline: "FastAPI vs Django", summary: "Performance benchmarks.", target_audience: "CTOs" }
+                        ]);
+                    } else {
+                        // Real API Call
+                        setSteps(prev => [...prev, "Processing (this may take 10-20 seconds)..."]);
+                        const response = await fetch('http://localhost:8000/process', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ topic })
+                        });
+                        
+                        if (!response.ok) throw new Error("API call failed");
+                        
+                        const data = await response.json();
+                        setResults(data.data);
+                    }
+                } catch (err) {
+                    setError("Failed to connect to backend. Ensure main.py is running on port 8000.");
+                    console.error(err);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="min-h-screen p-8 max-w-4xl mx-auto font-sans text-slate-800">
+                    <header className="mb-10 text-center">
+                        <h1 className="text-4xl font-bold text-indigo-600 mb-2">Content Intelligence Engine</h1>
+                        <p className="text-slate-500">SEO Expansion &rarr; Web Scraping &rarr; Idea Generation</p>
+                    </header>
+
+                    <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+                        <div className="flex gap-4">
+                            <input 
+                                type="text" 
+                                className="flex-1 p-4 border border-slate-200 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                placeholder="Enter a topic (e.g., 'Sustainable Coffee')"
+                                value={topic}
+                                onChange={(e) => setTopic(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && processTopic()}
+                            />
+                            <button 
+                                onClick={processTopic}
+                                disabled={loading}
+                                className={`px-8 py-4 bg-indigo-600 text-white rounded-lg font-bold hover:bg-indigo-700 transition-colors ${loading ? 'opacity-75 cursor-not-allowed' : ''}`}
+                            >
+                                {loading ? <i className="ph ph-spinner animate-spin text-xl"></i> : "Generate Ideas"}
+                            </button>
+                        </div>
+                    </div>
+
+                    {loading && (
+                        <div className="bg-slate-100 rounded-lg p-6 mb-8 border border-slate-200">
+                            <h3 className="font-semibold text-slate-600 mb-4">Live System Logs:</h3>
+                            <div className="space-y-2 font-mono text-sm">
+                                {steps.map((step, index) => (
+                                    <div key={index} className="flex items-center text-indigo-600 fade-in">
+                                        <i className="ph ph-check-circle mr-2"></i>
+                                        {step}
+                                    </div>
+                                ))}
+                                <div className="flex items-center text-slate-400 animate-pulse">
+                                    <i className="ph ph-terminal mr-2"></i>
+                                    Working...
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {error && (
+                        <div className="bg-red-50 text-red-600 p-4 rounded-lg mb-8 border border-red-200">
+                            {error}
+                        </div>
+                    )}
+
+                    {results && (
+                        <div className="grid gap-6 md:grid-cols-2 fade-in">
+                            {results.map((idea, idx) => (
+                                <div key={idx} className="bg-white p-6 rounded-xl shadow hover:shadow-md transition-shadow border-t-4 border-indigo-500">
+                                    <h3 className="text-xl font-bold mb-2 text-slate-800">{idea.headline}</h3>
+                                    <p className="text-slate-600 mb-4 text-sm leading-relaxed">{idea.summary}</p>
+                                    <div className="flex items-center justify-between mt-4">
+                                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Target Audience</span>
+                                        <span className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold">
+                                            {idea.target_audience}
+                                        </span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
